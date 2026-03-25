@@ -823,7 +823,7 @@ const AnalysisPage: React.FC = () => {
                                         >
                                             {item.isEmergency && <Siren size={10} className="absolute top-1 right-1 text-rose-400" />}
                         <span className="font-bold text-sm leading-none">{item.day}</span>
-                                            {item.type === 'work' && (item as any).status !== 'overtime_reduction' && (item as any).hours > 0 && (
+                                            {(item.type === 'work' || item.isEmergency) && (item as any).status !== 'overtime_reduction' && (item as any).hours > 0 && (
                                                 <div className="flex flex-col items-center">
                                                     <span className="text-[10px] opacity-70 mt-1">{(item as any).hours.toFixed(2).replace('.', ',')}</span>
                                                     {(item as any).target > 0 && (item as any).diff !== 0 && (
@@ -831,6 +831,11 @@ const AnalysisPage: React.FC = () => {
                                                             {(item as any).diff > 0 ? '+' : ''}{(item as any).diff.toFixed(2).replace('.', ',')}
                                                         </span>
                                                     )}
+                                                </div>
+                                            )}
+                                            {item.isEmergency && (item as any).status === 'overtime_reduction' && (item as any).hours > 0 && (
+                                                <div className="flex flex-col items-center">
+                                                    <span className="text-[10px] opacity-70 mt-1">{(item as any).hours.toFixed(2).replace('.', ',')}</span>
                                                 </div>
                                             )}
                                             {item.type === 'work' && (item as any).status === 'overtime_reduction' && <div className="mt-1"><TrendingDown size={10} className="opacity-70" /></div>}

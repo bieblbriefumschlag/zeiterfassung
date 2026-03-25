@@ -1885,10 +1885,10 @@ const OfficeUserPage: React.FC = () => {
                             {isEmergency && <Siren size={10} className="absolute top-1 right-1 text-rose-400" />}
                             <span className={`text-sm font-bold ${text}`}>{day}</span>
 
-                            {(target > 0 || hours > 0) && (
+                            {(target > 0 || hours > 0 || isEmergency) && (
                                 <div className="flex flex-col items-center leading-none mt-0.5 space-y-0 w-full">
                                     {target > 0 && <span className="text-[10px] text-white/60 font-medium">Soll: {target.toLocaleString('de-DE', { maximumFractionDigits: 1 })}</span>}
-                                    {hours > 0 && (
+                                    {(hours > 0 || isEmergency) && (
                                         <span className={`text-[10px] font-bold ${hours >= target ? 'text-emerald-400' : 'text-red-400'}`}>
                                             Ist: {hours >= target && !['vacation', 'sick', 'holiday', 'sick_child', 'sick_pay'].includes(status) ? '+' : ''}{hours.toLocaleString('de-DE', { maximumFractionDigits: 2 })}
                                         </span>
