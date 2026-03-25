@@ -1871,6 +1871,11 @@ const OfficeUserPage: React.FC = () => {
                     else if (status === 'sick_pay') { bg = 'bg-rose-500/20 border-rose-500/40'; text = 'text-rose-200'; icon = <Stethoscope size={12} className="text-rose-300 mt-1" />; }
                     else if (status === 'partial') { bg = 'bg-yellow-500/20 border-yellow-500/40'; text = 'text-yellow-200'; }
 
+                    if (isEmergency) {
+                        bg = 'bg-rose-500/20 border-rose-500/40 shadow-[0_0_10px_rgba(244,63,94,0.1)]';
+                        text = 'text-rose-200';
+                    }
+
                     return (
                         <div
                             key={day}
