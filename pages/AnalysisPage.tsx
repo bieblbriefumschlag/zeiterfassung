@@ -459,16 +459,17 @@ const AnalysisPage: React.FC = () => {
 
             // Calculate stats
             let totalHours = dayEntries.reduce((sum, e) => {
-                let h = 0;
-                if (e.calc_duration_minutes !== undefined) {
-                    h = Math.abs(e.calc_duration_minutes) / 60;
-                    if (e.type === 'emergency_service') {
-                        if (e.calc_surcharge_hours !== undefined) h += e.calc_surcharge_hours;
-                        else if (e.surcharge) h *= (1 + e.surcharge / 100);
+                const duration = (e.calc_duration_minutes !== undefined && e.calc_duration_minutes !== 0)
+                    ? Math.abs(e.calc_duration_minutes) / 60
+                    : (Number(e.hours) || 0);
+                
+                let h = duration;
+                if (e.type === 'emergency_service') {
+                    if (e.calc_surcharge_hours !== undefined && e.calc_surcharge_hours !== 0) {
+                        h += e.calc_surcharge_hours;
+                    } else if (e.surcharge) {
+                        h += (duration * e.surcharge / 100);
                     }
-                } else {
-                    h = e.hours || 0;
-                    if (e.type === 'emergency_service' && e.surcharge) h *= (1 + e.surcharge / 100);
                 }
                 return sum + h;
             }, 0);
@@ -480,16 +481,17 @@ const AnalysisPage: React.FC = () => {
             }
 
             const workHours = dayEntries.filter(e => e.type !== 'overtime_reduction').reduce((sum, e) => {
-                let h = 0;
-                if (e.calc_duration_minutes !== undefined) {
-                    h = Math.abs(e.calc_duration_minutes) / 60;
-                    if (e.type === 'emergency_service') {
-                        if (e.calc_surcharge_hours !== undefined) h += e.calc_surcharge_hours;
-                        else if (e.surcharge) h *= (1 + e.surcharge / 100);
+                const duration = (e.calc_duration_minutes !== undefined && e.calc_duration_minutes !== 0)
+                    ? Math.abs(e.calc_duration_minutes) / 60
+                    : (Number(e.hours) || 0);
+                
+                let h = duration;
+                if (e.type === 'emergency_service') {
+                    if (e.calc_surcharge_hours !== undefined && e.calc_surcharge_hours !== 0) {
+                        h += e.calc_surcharge_hours;
+                    } else if (e.surcharge) {
+                        h += (duration * e.surcharge / 100);
                     }
-                } else {
-                    h = e.hours || 0;
-                    if (e.type === 'emergency_service' && e.surcharge) h *= (1 + e.surcharge / 100);
                 }
                 return sum + h;
             }, 0);

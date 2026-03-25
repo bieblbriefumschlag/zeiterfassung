@@ -1818,15 +1818,16 @@ const OfficeUserPage: React.FC = () => {
                         const breakEntries = dayEntries.filter(e => e.type === 'break');
 
                         let workSum = workEntries.reduce((acc, e) => {
-                            const duration = e.calc_duration_minutes !== undefined
+                            const duration = (e.calc_duration_minutes !== undefined && e.calc_duration_minutes !== 0)
                                 ? e.calc_duration_minutes / 60
-                                : (isNaN(e.hours) ? 0 : e.hours);
-                            const surcharge = e.calc_surcharge_hours || 0;
-
-                            // If user manually entered surcharge via percentage but calc_surcharge_hours is missing (offline/legacy),
-                            // try to estimate it? No, rely on server. 
-                            // Fallback: If calc_surcharge_hours is 0 but we have e.surcharge > 0 and e.hours > 0...
-                            // But usually, clean data has calc fields.
+                                : (Number(e.hours) || 0);
+                            
+                            let surcharge = e.calc_surcharge_hours || 0;
+                            
+                            // Fallback for emergency surcharge if server hasn't calculated it yet
+                            if (e.type === 'emergency_service' && surcharge === 0 && e.surcharge) {
+                                surcharge = duration * (e.surcharge / 100);
+                            }
 
                             return acc + duration + surcharge;
                         }, 0);
