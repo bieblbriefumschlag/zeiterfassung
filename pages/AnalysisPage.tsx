@@ -1,7 +1,7 @@
 
 import React, { useState, useMemo, useEffect } from 'react';
 import { useTimeEntries, useSettings, useDailyLogs, useAbsences, useVacationRequests, getDailyTargetForDate, getLocalISOString, getYearlyQuota, fetchMonthlyStats, fetchLifetimeStats, useOfficeService } from '../services/dataService';
-import { formatDuration } from '../services/utils/timeUtils';
+import { formatDuration, calculateEarnedVacation } from '../services/utils/timeUtils';
 import { GlassCard, GlassButton, GlassInput } from '../components/GlassCard';
 import { ChevronLeft, ChevronRight, TrendingUp, TrendingDown, Clock, UserCheck, Palmtree, Stethoscope, Ban, PartyPopper, CalendarHeart, X, CheckCircle, Calendar, CalendarDays, BarChart3, List, Grid3X3, ArrowRight, AlertTriangle, Scale, Siren } from 'lucide-react';
 import GlassDatePicker from '../components/GlassDatePicker';
@@ -236,6 +236,7 @@ const AnalysisPage: React.FC = () => {
 
         const totalAllowance = yearlyAllowance + carryover; // Total available
         const remainingVacation = totalAllowance - vacationDays;
+        const earnedVacation = calculateEarnedVacation(yearlyAllowance, year);
 
         return {
             vacationDays,
@@ -245,7 +246,9 @@ const AnalysisPage: React.FC = () => {
             unpaidDays,
             uniqueNotes,
             yearlyAllowance: totalAllowance, // Show TOTAL
-            remainingVacation
+            baseAllowance: yearlyAllowance,
+            remainingVacation,
+            earnedVacation
         };
     }, [absences, year, settings.target_hours, settings.vacation_days_yearly, settings.vacation_days_carryover, currentYearQuota]);
 
@@ -766,7 +769,18 @@ const AnalysisPage: React.FC = () => {
                                                 <div className="text-right">
                                                     <span className="text-purple-300 font-bold">{yearAbsenceStats.vacationDays}</span>
                                                     <span className="text-white/30 text-xs"> / {yearAbsenceStats.yearlyAllowance}</span>
-                                                    <div className="text-[10px] text-emerald-400/80">Rest: {yearAbsenceStats.remainingVacation}</div>
+                                                    <div className="text-[10px] text-emerald-400/80 font-bold">Rest: {yearAbsenceStats.remainingVacation}</div>
+                                                </div>
+                                            </div>
+
+                                            <div className="flex flex-col bg-emerald-900/10 border border-emerald-500/10 p-2 rounded-lg">
+                                                <div className="flex justify-between items-center mb-1">
+                                                    <span className="text-[10px] text-emerald-400 uppercase font-bold">Verdienter Urlaub</span>
+                                                    <span className="text-sm font-bold text-white">{yearAbsenceStats.earnedVacation.toFixed(2)} Tage</span>
+                                                </div>
+                                                <div className="flex justify-between items-center">
+                                                    <span className="text-[10px] text-white/40 uppercase font-bold">Jahresurlaub gesamt</span>
+                                                    <span className="text-xs font-bold text-white/60">{yearAbsenceStats.baseAllowance.toFixed(1)} Tage</span>
                                                 </div>
                                             </div>
 

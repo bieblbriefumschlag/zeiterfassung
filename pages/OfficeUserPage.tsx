@@ -21,7 +21,7 @@ import jsPDF from 'jspdf';
 import autoTable from 'jspdf-autotable';
 import GlassDatePicker from '../components/GlassDatePicker';
 import { useToast } from '../components/Toast';
-import { formatDuration, calculateOverlapInMinutes } from '../services/utils/timeUtils';
+import { formatDuration, calculateOverlapInMinutes, calculateEarnedVacation } from '../services/utils/timeUtils';
 // @ts-ignore
 // import logoRebelein from '../logo/Logo Rebelein.jpeg';
 const logoRebelein = '/logo/Logo Rebelein.jpeg';
@@ -391,6 +391,10 @@ const OfficeUserPage: React.FC = () => {
         const reduction = (unpaidDaysInYear / 260) * base; // Reduction applies to base only typically
         return Math.max(0, (base - reduction) + carryover);
     }, [vacationDaysEdit, vacationCarryoverEdit, unpaidDaysInYear]);
+
+    const earnedVacation = useMemo(() => {
+        return calculateEarnedVacation(vacationDaysEdit || 30, vacationViewYear);
+    }, [vacationDaysEdit, vacationViewYear]);
 
     const takenVacationDays = useMemo(() => {
         if (!absences) return 0;
@@ -1481,10 +1485,20 @@ const OfficeUserPage: React.FC = () => {
 
                     {!collapsedTiles['vacation'] ? (
                         <>
-                            <div className="flex justify-between items-end mb-4">
+                            <div className="flex flex-col mb-4">
                                 <div className="text-right w-full">
                                     <span className="text-3xl font-bold text-purple-100">{takenVacationDays}</span>
                                     <span className="text-purple-300/50 text-sm"> / {effectiveVacationClaim.toFixed(1)} Tage</span>
+                                </div>
+                                <div className="flex justify-between items-center mt-2 px-2 py-1.5 bg-emerald-900/10 border border-emerald-500/10 rounded">
+                                    <div className="flex flex-col">
+                                        <span className="text-[10px] text-emerald-400 uppercase font-bold">Verdienter Urlaub</span>
+                                        <span className="text-sm font-bold text-white">{earnedVacation.toFixed(2)} Tage</span>
+                                    </div>
+                                    <div className="text-right flex flex-col">
+                                        <span className="text-[10px] text-white/40 uppercase font-bold">Jahresurlaub gesamt</span>
+                                        <span className="text-sm font-bold text-white/70">{(vacationDaysEdit || 30).toFixed(1)} Tage</span>
+                                    </div>
                                 </div>
                             </div>
                             {unpaidDaysInYear > 0 && (
